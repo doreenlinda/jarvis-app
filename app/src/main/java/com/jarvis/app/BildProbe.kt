@@ -40,7 +40,7 @@ import kotlin.concurrent.thread
 object BildProbe {
 
     private val MEDIUM = Regex(
-        """(📷|🎥|📹|👾|\bfoto\b|\bphoto\b|\bvideo\b|\bbild\b|\bgif\b)""",
+        """(🎥|📹|👾|\bfotoX\b|\bphoto\b|\bvideo\b|\bbild\b|\bgif\b)""",
         RegexOption.IGNORE_CASE,
     )
 
