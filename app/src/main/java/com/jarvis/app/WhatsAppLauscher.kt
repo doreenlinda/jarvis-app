@@ -88,6 +88,11 @@ class WhatsAppLauscher : NotificationListenerService() {
         // keine Datei und uebertraegt keinen Ton.
         SprachnachrichtProbe.vielleichtMessen(applicationContext, text)
 
+        // MESSUNG (v0.66): Steckt bei Foto/Video ein LESBARES Bild in der
+        // Benachrichtigung? Hoechstens alle 10 Min., nichts wird gespeichert
+        // oder uebertragen ausser Ergebniswort + technischer Notiz.
+        BildProbe.vielleichtMessen(applicationContext, text, n.notification)
+
         senden(titel, text, istGruppe, antwortbar)
     }
 
