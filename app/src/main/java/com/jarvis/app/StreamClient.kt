@@ -188,6 +188,7 @@ object StreamClient {
             .addFormDataPart("request_id", requestId)
         if (e2e) body.addFormDataPart("e2e", "1")
         // Im Auto (Android Auto) zusaetzlich per Telegram - siehe Sprachausgabe.imAuto.
+        if (Sprachausgabe.imAuto(ctx)) body.addFormDataPart("auto", "1")
         if (!text.isNullOrEmpty()) {
             body.addFormDataPart("text", if (e2e) Krypto.verschluesselnText(ctx, text) else text)
         }
