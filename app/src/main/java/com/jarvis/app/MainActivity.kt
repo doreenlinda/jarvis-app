@@ -670,6 +670,7 @@ class MainActivity : AppCompatActivity() {
                     .addFormDataPart("key", key)
                     .addFormDataPart("request_id", requestId)
                 if (e2e) bodyBuilder.addFormDataPart("e2e", "1")
+                if (Sprachausgabe.imAuto(this)) bodyBuilder.addFormDataPart("auto", "1")
                 if (!text.isNullOrEmpty()) bodyBuilder.addFormDataPart(
                     "text", if (e2e) Krypto.verschluesselnText(this, text) else text
                 )

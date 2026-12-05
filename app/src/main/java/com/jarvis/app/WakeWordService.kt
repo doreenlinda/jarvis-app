@@ -1297,6 +1297,7 @@ class WakeWordService : Service() {
                     .addFormDataPart("key", key)
                     .addFormDataPart("request_id", requestId)
                 if (e2e) bauer.addFormDataPart("e2e", "1")
+                if (Sprachausgabe.imAuto(this)) bauer.addFormDataPart("auto", "1")
                 // Auch der Rueckfall-Weg schickt den Ort mit - sonst waeren die
                 // Empfehlungen ausgerechnet dann ortlos, wenn der Strom klemmt.
                 if (ort.isNotEmpty()) bauer.addFormDataPart(

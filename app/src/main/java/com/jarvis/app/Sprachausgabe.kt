@@ -130,6 +130,29 @@ object Sprachausgabe {
     // Routing an sich ziehen. Der Versuch ist billig, und die Ton-Diagnose
     // misst danach, was wirklich passiert ist.
 
+    // ----------------------------------------------------------------
+    // Laeuft Android Auto? (v0.67, 05.12.2026)
+    // ----------------------------------------------------------------
+    // Dann steht REMOTE_SUBMIX unter den verfuegbaren Ausgaengen - gemessen
+    // ueber die Ton-Diagnose: 49 von 49 Wiedergaben im Auto, 0 von 768 sonst.
+    // Die App schickt dann "auto=1" mit, und der Server stellt die Antwort
+    // ZUSAETZLICH als Telegram-Text zu (Telegram ist in Android Auto hoerbar,
+    // die App nicht). Am Ton-Weg selbst aendert sich dadurch nichts.
+
+    /** Reine Funktion (Cloud-Build-Test): steht der Submix in der Liste? */
+    fun imAuto(typen: IntArray): Boolean =
+        typen.contains(AudioDeviceInfo.TYPE_REMOTE_SUBMIX)
+
+    /** Fragt die Ausgaenge ab; jeder Fehler heisst "nicht im Auto". */
+    fun imAuto(context: Context): Boolean = try {
+        val manager = context.applicationContext
+            .getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        imAuto(manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .map { it.type }.toIntArray())
+    } catch (_: Throwable) {
+        false
+    }
+
     /** Landet dieser Player im framework-internen Nirgendwo? */
     fun brauchtUmleitung(routedTyp: Int): Boolean =
         routedTyp == AudioDeviceInfo.TYPE_REMOTE_SUBMIX
