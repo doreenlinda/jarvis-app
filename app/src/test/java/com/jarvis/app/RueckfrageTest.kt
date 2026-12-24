@@ -202,7 +202,7 @@ class RueckfrageTest {
             "rueckfrage_2.mp3" to "2a796c0baaeb7bb3",        // Womit kann ich helfen? (B)
             "rueckfrage_3.mp3" to "72a45ac194312892",        // Ich hoere Sie, laut und deutlich ... (C)
             "rueckfrage_4.mp3" to "43c42545056cdfa3",        // Was liegt an? (ersetzt "Ich hoere, Chefin.")
-            "rueckfrage_5.mp3" to "fb851e138d088f58",        // Womit kann ich dienen?
+            "rueckfrage_5.mp3" to "2a796c0baaeb7bb3",        // Womit kann ich helfen? (B) - 24.12.2026 ihr Wunsch statt "dienen"
             "rueckfrage_6.mp3" to "a893491dde0d384b",        // Schiessen Sie los. (B)
             "rueckfrage_7.mp3" to "624526f0c7d4e954",        // Was brauchen Sie? (B)
             "rueckfrage_8_morgen.mp3" to "87003808792bc6db",
