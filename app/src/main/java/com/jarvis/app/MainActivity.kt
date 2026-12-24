@@ -116,6 +116,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var answerView: TextView
     private lateinit var talkButton: Button
 
+    // v0.68: das zuletzt gefundene Angebot vom Server (null = nichts Neues bekannt).
+    private var updateStand: AppUpdate.Stand? = null
+    private var updateLaeuft = false
+
     // --- Kamera ("Zeigen/Scannen"): System-Kamera macht das Foto in voller
     // Aufloesung in eine FileProvider-Datei, danach wird es verkleinert und
     // an Jarvis geschickt. Eine Frage im Nachrichten-Feld geht mit. ---
@@ -235,6 +239,18 @@ class MainActivity : AppCompatActivity() {
                 takePicture.launch(uri)
             } catch (e: Exception) {
                 answerView.text = "Kamera konnte nicht gestartet werden: ${e.message}"
+            }
+        }
+
+        // --- v0.68: App per Knopf aktualisieren ---------------------------
+        beschrifteUpdate()
+        findViewById<Button>(R.id.updateButton).setOnClickListener {
+            if (!checkFields()) return@setOnClickListener
+            val stand = updateStand
+            if (stand != null && AppUpdate.istNeuer(stand, BuildConfig.VERSION_CODE)) {
+                beginneInstallation(stand)
+            } else {
+                sucheUpdate(true)
             }
         }
 
@@ -787,6 +803,107 @@ class MainActivity : AppCompatActivity() {
         // sonst sieht es aus, als haette das Freigeben nichts bewirkt.
         zeigeWhatsAppStatus()
         zeigePostfach()
+        sucheUpdate(false)
+    }
+
+    // --- v0.68: Aktualisieren per Knopf ---------------------------------------
+
+    private fun beschrifteUpdate() {
+        findViewById<Button>(R.id.updateButton)?.text = AppUpdate.beschriftung(
+            updateStand, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME
+        )
+    }
+
+    /**
+     * Fragt den Server nach einer neueren Version. `vonHand` = sie hat getippt
+     * und bekommt in jedem Fall eine Antwort; beim Oeffnen der App bleibt es
+     * still, sonst meldete jeder Funkloch-Start einen Fehler.
+     */
+    private fun sucheUpdate(vonHand: Boolean) {
+        if (updateLaeuft) return
+        val prefs = getSharedPreferences("jarvis", Context.MODE_PRIVATE)
+        val basis = prefs.getString("url", "") ?: ""
+        val key = prefs.getString("key", "") ?: ""
+        if (basis.isEmpty() || key.isEmpty()) return
+        if (vonHand) answerView.text = "Ich sehe nach einer neuen Version …"
+        thread {
+            val meldung = try {
+                val stand = AppUpdate.frage(client, basis, key)
+                updateStand = stand
+                if (stand != null && AppUpdate.istNeuer(stand, BuildConfig.VERSION_CODE))
+                    "Version ${stand.version} liegt bereit. Bitte noch einmal auf den Knopf tippen."
+                else "Sie haben die neueste Version (v${BuildConfig.VERSION_NAME})."
+            } catch (_: Exception) {
+                "Der Server ist gerade nicht erreichbar – bitte später noch einmal."
+            }
+            runOnUiThread {
+                if (!updateLaeuft) beschrifteUpdate()
+                if (vonHand) answerView.text = meldung
+            }
+        }
+    }
+
+    /** Laedt die neue Version und uebergibt sie Android; dort bestaetigt SIE. */
+    private fun beginneInstallation(stand: AppUpdate.Stand) {
+        if (updateLaeuft) return
+        // Einmalige Android-Erlaubnis "Installieren aus dieser Quelle" - VOR
+        // dem Herunterladen, sonst laedt sie 20 MB fuer nichts.
+        if (!packageManager.canRequestPackageInstalls()) {
+            answerView.text = "Android fragt einmalig um Erlaubnis: Bitte bei Jarvis den Schalter " +
+                "einschalten, zurückgehen und noch einmal auf den Knopf tippen."
+            try {
+                startActivity(
+                    Intent(
+                        android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        android.net.Uri.parse("package:$packageName")
+                    )
+                )
+            } catch (e: Exception) {
+                answerView.text = "Einstellungen nicht erreichbar: ${e.message}"
+            }
+            return
+        }
+        val prefs = getSharedPreferences("jarvis", Context.MODE_PRIVATE)
+        val basis = prefs.getString("url", "") ?: ""
+        val key = prefs.getString("key", "") ?: ""
+        val knopf = findViewById<Button>(R.id.updateButton)
+        updateLaeuft = true
+        knopf.isEnabled = false
+        answerView.text = "Version ${stand.version} wird geladen …"
+        thread {
+            val ziel = File(cacheDir, "jarvis-update.apk")
+            val fehler = try {
+                AppUpdate.lade(client, basis, key, stand, ziel) { prozent ->
+                    runOnUiThread { knopf.text = "Wird geladen … $prozent %" }
+                }
+                null
+            } catch (e: Exception) {
+                e.message ?: "unbekannter Fehler"
+            }
+            runOnUiThread {
+                updateLaeuft = false
+                knopf.isEnabled = true
+                beschrifteUpdate()
+                if (fehler != null) {
+                    answerView.text =
+                        "Das Laden hat nicht geklappt ($fehler). Bitte noch einmal versuchen."
+                    return@runOnUiThread
+                }
+                try {
+                    val uri = FileProvider.getUriForFile(
+                        this, "com.jarvis.app.fileprovider", ziel
+                    )
+                    startActivity(
+                        Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(uri, "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    )
+                    answerView.text = "Bitte im Android-Fenster auf „Aktualisieren“ tippen."
+                } catch (e: Exception) {
+                    answerView.text = "Installation konnte nicht geöffnet werden: ${e.message}"
+                }
+            }
+        }
     }
 
     /** Haken und Hinweis zum lauten Vorlesen dringender Meldungen. */

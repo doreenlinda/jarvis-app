@@ -3,6 +3,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- v0.68: Aktualisieren per Knopf. Erlaubt nur, die Installation zu
+         OEFFNEN - Android fragt bei jedem Update selbst nach und nimmt nur
+         eine Datei mit derselben Signatur an. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Fuer den "Hey Jarvis"-Hintergrunddienst: dauerhafter Dienst mit
          Mikrofon-Typ (ab Android 14 Pflicht) + sichtbare Benachrichtigung. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

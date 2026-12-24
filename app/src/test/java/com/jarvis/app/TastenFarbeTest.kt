@@ -102,10 +102,11 @@ class TastenFarbeTest {
         // 6 seit v0.42: Der Einstellungs-Knopf ist dazugekommen, der die drei
         // Schalter einklappt (Doreens Wunsch, 18.08.2026).
         // 7 seit v0.45: dazu der Knopf, mit dem die Ortszone gesetzt wird.
+        // 8 seit v0.68: der Knopf zum Aktualisieren der App.
         // TESTDATEN BEWUSST ANGEPASST, keine gelockerte Erwartung - die
         // Pruefung darunter bleibt Wort fuer Wort dieselbe: JEDE Taste traegt
         // den Anstrich, und genau die war beim Fehlschlag gruen.
-        assertEquals("Anzahl der Tasten im Layout hat sich geaendert", 7, tasten.size)
+        assertEquals("Anzahl der Tasten im Layout hat sich geaendert", 8, tasten.size)
         tasten.forEach { roh ->
             val block = roh.substringBefore("/>")
             // Bewusst ohne regulaeren Ausdruck: Der Name dient nur der
