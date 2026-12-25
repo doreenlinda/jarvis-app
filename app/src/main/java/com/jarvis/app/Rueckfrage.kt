@@ -115,7 +115,7 @@ object Rueckfrage {
             val fertig = CountDownLatch(1)
             val player = MediaPlayer()
             mp = player
-            player.setAudioAttributes(Sprachausgabe.ATTRIBUTE)
+            player.setAudioAttributes(Sprachausgabe.attribute(ctx))
             player.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
             fd.close()
             player.setOnCompletionListener { fertig.countDown() }

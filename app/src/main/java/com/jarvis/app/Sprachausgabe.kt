@@ -94,6 +94,34 @@ object Sprachausgabe {
     }
 
     // ----------------------------------------------------------------
+    // Android Auto: Stimme als NAVIGATIONSANSAGE (v0.71, 25.12.2026)
+    // ----------------------------------------------------------------
+    //
+    // Laeuft Android Auto, landet der Medienweg im Submix und sie hoert
+    // nichts (62 Protokollzeilen). Navigationsansagen haben dort einen
+    // eigenen Kanal zum Auto. VERSUCH, noch nicht belegt: Ob ihr Auto die
+    // Ansage durchlaesst, entscheidet die erste Fahrt.
+    //
+    // NUR im Auto: Ohne Submix bleiben Player und Fokus genau wie bisher
+    // (v0.49 kostete den Ton ueber Bluetooth, weil es alle Faelle traf).
+    // Der Fokus traegt im Auto dieselbe Kennzeichnung wie der Ton, damit
+    // Android Auto beides demselben Kanal zuordnen kann.
+    private val AUTO_ATTRIBUTE: AudioAttributes by lazy {
+        AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+    }
+
+    /** Kennzeichnung fuer den Player - im Auto die Navigationsansage. */
+    fun attribute(context: Context?): AudioAttributes =
+        if (context != null && imAuto(context)) AUTO_ATTRIBUTE else ATTRIBUTE
+
+    /** Kennzeichnung fuer den Fokus-Antrag. */
+    private fun fokusAttribute(context: Context): AudioAttributes =
+        if (imAuto(context)) AUTO_ATTRIBUTE else FOKUS_ATTRIBUTE
+
+    // ----------------------------------------------------------------
     // Rettung, wenn der Ton im Nirgendwo landet (17.09.2026)
     // ----------------------------------------------------------------
     //
@@ -226,7 +254,7 @@ object Sprachausgabe {
                 .getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val neu = AudioFocusRequest.Builder(
                 AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
-            ).setAudioAttributes(FOKUS_ATTRIBUTE).build()
+            ).setAudioAttributes(fokusAttribute(context)).build()
             manager.requestAudioFocus(neu)
             // Auch wenn das System ablehnt, wird gemerkt: Sonst bliebe ein
             // Antrag offen, den niemand mehr zurueckgibt.

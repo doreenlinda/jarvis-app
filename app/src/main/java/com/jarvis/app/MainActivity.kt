@@ -756,7 +756,7 @@ class MainActivity : AppCompatActivity() {
             player?.release()
             Sprachausgabe.fokusAnfordern(this)
             val mp = MediaPlayer()
-            mp.setAudioAttributes(Sprachausgabe.ATTRIBUTE)
+            mp.setAudioAttributes(Sprachausgabe.attribute(this))
             mp.setDataSource(tmp.absolutePath)
             mp.setOnCompletionListener {
                 it.release()
@@ -1091,7 +1091,7 @@ class MainActivity : AppCompatActivity() {
             player?.release()
             Sprachausgabe.fokusAnfordern(this)
             player = MediaPlayer().apply {
-                setAudioAttributes(Sprachausgabe.ATTRIBUTE)
+                setAudioAttributes(Sprachausgabe.attribute(this@MainActivity))
                 setDataSource(pfad)
                 setOnCompletionListener {
                     Sprachausgabe.fokusFreigeben(this@MainActivity)

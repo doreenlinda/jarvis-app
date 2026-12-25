@@ -98,7 +98,8 @@ class SprachausgabeTest {
         assertTrue("Der Fokus-Antrag sollte ASSISTANT bleiben",
             block(q, "FOKUS_ATTRIBUTE").contains("USAGE_ASSISTANT"))
         assertTrue("Der Fokus-Antrag nutzt nicht FOKUS_ATTRIBUTE",
-            q.contains("setAudioAttributes(FOKUS_ATTRIBUTE)"))
+            q.contains("setAudioAttributes(fokusAttribute(context))") &&
+                q.contains("if (imAuto(context)) AUTO_ATTRIBUTE else FOKUS_ATTRIBUTE"))
     }
 
     @Test
@@ -122,11 +123,11 @@ class SprachausgabeTest {
         val haupt = lies("MainActivity.kt")
 
         assertTrue("StreamClient (der HAUPTweg) setzt die Attribute nicht",
-            stream.contains("setAudioAttributes(Sprachausgabe.ATTRIBUTE)"))
+            stream.contains("setAudioAttributes(Sprachausgabe.attribute(context))"))
         assertTrue("Der /assistant-Rueckfall im Dienst setzt sie nicht",
-            dienst.contains("setAudioAttributes(Sprachausgabe.ATTRIBUTE)"))
+            dienst.contains("setAudioAttributes(Sprachausgabe.attribute(this))"))
         assertTrue("MainActivity setzt sie nicht",
-            haupt.contains("setAudioAttributes(Sprachausgabe.ATTRIBUTE)"))
+            Regex("setAudioAttributes\\(Sprachausgabe\\.attribute\\(").findAll(haupt).count() == 2)
 
         // Und jede Datei, die Ton ausgibt, fordert den Fokus an.
         for ((name, q) in listOf(
@@ -136,6 +137,32 @@ class SprachausgabeTest {
         )) {
             assertTrue("$name fordert keinen Fokus an - die Musik bliebe laut",
                 q.contains("Sprachausgabe.fokusAnfordern"))
+        }
+    }
+
+    /**
+     * v0.71 (25.12.2026): Laeuft Android Auto, gilt die Stimme als
+     * Navigationsansage - und NUR dann. Zu Hause und mit Kopfhoerern muss
+     * es der Medienweg bleiben (v0.49 kostete dort den Ton).
+     */
+    @Test
+    fun nurInAndroidAutoAlsNavigationsansage() {
+        val q = lies("Sprachausgabe.kt")
+        val auto = block(q, "AUTO_ATTRIBUTE")
+        assertTrue("Im Auto fehlt die Kennzeichnung als Navigationsansage",
+            auto.contains("USAGE_ASSISTANCE_NAVIGATION_GUIDANCE") &&
+                auto.contains("CONTENT_TYPE_SPEECH"))
+        assertTrue("Die Umschaltung haengt nicht (mehr) an Android Auto",
+            q.contains("if (context != null && imAuto(context)) AUTO_ATTRIBUTE else ATTRIBUTE"))
+        assertTrue("Der normale Weg darf keine Navigationsansage sein",
+            !block(q, "ATTRIBUTE").contains("NAVIGATION_GUIDANCE"))
+        // Keine Abspielstelle darf an der Umschaltung vorbei.
+        for (name in listOf("StreamClient.kt", "WakeWordService.kt",
+                            "MainActivity.kt", "Rueckfrage.kt")) {
+            val d = lies(name)
+            assertTrue("$name umgeht die Umschaltung fuer das Auto",
+                !d.contains("Sprachausgabe.ATTRIBUTE") &&
+                    d.contains("Sprachausgabe.attribute("))
         }
     }
 

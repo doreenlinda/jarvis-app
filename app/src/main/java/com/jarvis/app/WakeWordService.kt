@@ -1362,7 +1362,7 @@ class WakeWordService : Service() {
             val fertig = Object()
             Sprachausgabe.fokusAnfordern(this)
             val mp = MediaPlayer()
-            mp.setAudioAttributes(Sprachausgabe.ATTRIBUTE)
+            mp.setAudioAttributes(Sprachausgabe.attribute(this))
             mp.setDataSource(tmp.absolutePath)
             probe.uebergeben()
             // Siehe TonProbe: Ein asynchron gescheiterter Player loest

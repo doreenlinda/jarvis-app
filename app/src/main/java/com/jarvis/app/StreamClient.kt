@@ -78,7 +78,7 @@ object StreamClient {
                 // Musik leiser, solange Jarvis spricht.
                 context?.let { Sprachausgabe.fokusAnfordern(it) }
                 val mp = MediaPlayer()
-                mp.setAudioAttributes(Sprachausgabe.ATTRIBUTE)
+                mp.setAudioAttributes(Sprachausgabe.attribute(context))
                 mp.setDataSource(datei.absolutePath)
                 // Ein Block, der ASYNCHRON scheitert, loest trotzdem
                 // onCompletion aus (siehe Listener darunter). Ohne diesen
